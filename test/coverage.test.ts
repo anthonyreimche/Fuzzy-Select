@@ -3,7 +3,8 @@ import { initRuntime } from "../src/rt";
 import { component, fakeRig, maskWith, paramsWith, type Rig } from "./support/fake-api";
 import * as client from "../src/fill-client";
 import { coverage, resetCoverage, watchCommits } from "../src/coverage";
-import { decodeRegions } from "../src/regions";
+import { decodeRegions, encodeRegions, fullRev, unpackRegions, valuesRev } from "../src/regions";
+import { normaliseValues } from "../src/fill";
 
 vi.mock("../src/fill-client", async (importActual) => {
   const actual = await importActual<typeof import("../src/fill-client")>();
@@ -21,6 +22,7 @@ const req = (componentId: string, v: Record<string, unknown>, photoId = "p1", si
 const fakeTimers = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 const settle = () => vi.advanceTimersByTimeAsync(1100);
 const quiet = () => new Promise((r) => setTimeout(r, 20));
+const written = (times = 1) => vi.waitFor(() => expect(rig.putPhotoData).toHaveBeenCalledTimes(times));
 
 let rig: Rig;
 let stop: () => void;
@@ -114,15 +116,27 @@ describe("the open photo", () => {
     fakeTimers();
     await coverage(req("c1", values()));
     await settle();
+    await written();
     const [key, bytes] = rig.putPhotoData.mock.calls.at(-1) ?? [];
     expect(key).toBe("regions");
-    expect(decodeRegions(bytes as Uint8Array)?.map((e) => e.componentId)).toEqual(["c1"]);
+    expect(decodeRegions(bytes as Uint8Array)).toBeNull();
+    expect((await unpackRegions(bytes as Uint8Array))?.map((e) => e.componentId)).toEqual(["c1"]);
+  });
+
+  it("reads a region saved uncompressed by 1.0", async () => {
+    const v = normaliseValues(values());
+    const data = new Uint8Array(4).fill(255);
+    rig.storage.set("p1/regions", encodeRegions([{ componentId: "c1", valuesRev: valuesRev(v), fullRev: fullRev(v, "k1"), width: 2, height: 2, data }]));
+    const out = await coverage(req("c1", values()));
+    expect(out?.data).toEqual(data);
+    expect(rig.captureFloatFrame).not.toHaveBeenCalled();
   });
 
   it("restores from the saved regions in a new session without capturing", async () => {
     fakeTimers();
     await coverage(req("c1", values()));
     await settle();
+    await written();
     const saved = new Map(rig.storage);
     stop();
     resetCoverage();
@@ -137,6 +151,7 @@ describe("the open photo", () => {
     fakeTimers();
     await coverage(req("c1", values()));
     await settle();
+    await written();
     const saved = new Map(rig.storage);
     stop();
     resetCoverage();
@@ -221,13 +236,15 @@ describe("saving", () => {
     await vi.advanceTimersByTimeAsync(500);
     expect(rig.putPhotoData).not.toHaveBeenCalled();
     await settle();
+    await written();
+    await settle();
     expect(rig.putPhotoData).toHaveBeenCalledTimes(1);
   });
 
   it("flushes the old photo's pending save on a photo switch, to that photo", async () => {
     await coverage(req("c1", values()));
     rig.develop.setState({ photoId: "p2", params: paramsWith() });
-    expect(rig.putPhotoData).toHaveBeenCalledTimes(1);
+    await written();
     expect(rig.putPhotoData.mock.calls[0][2]).toBe("p1");
     await settle();
     expect(rig.putPhotoData).toHaveBeenCalledTimes(1);
@@ -236,7 +253,7 @@ describe("saving", () => {
   it("flushes on reset, as deactivate does", async () => {
     await coverage(req("c1", values()));
     resetCoverage();
-    expect(rig.putPhotoData).toHaveBeenCalledTimes(1);
+    await written();
   });
 });
 
@@ -266,12 +283,21 @@ describe("another photo", () => {
     fakeTimers();
     await coverage(req("c1", values(), "p9"));
     await settle();
+    await written();
     expect(rig.putPhotoData).toHaveBeenCalledWith("regions", expect.any(Uint8Array), "p9");
     resetCoverage();
     rig.renderPhotoFloatFrame.mockClear();
     const out = await coverage(req("c1", values(), "p9"));
     expect(out?.data[0]).toBe(255);
     expect(rig.renderPhotoFloatFrame).not.toHaveBeenCalled();
+  });
+
+  it("waits for a save still being packed before reading the photo's regions", async () => {
+    await coverage(req("c1", values(), "p9"));
+    resetCoverage();
+    const out = await coverage(req("c1", values(), "p9"));
+    expect(out?.data[0]).toBe(255);
+    expect(rig.renderPhotoFloatFrame).toHaveBeenCalledTimes(1);
   });
 
   it("falls back to memory when saving throws", async () => {

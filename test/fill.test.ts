@@ -201,6 +201,12 @@ describe("normaliseValues", () => {
     expect(out.feather).toBe(10);
   });
 
+  it("rounds tolerance and feather to the sliders' whole-number step", () => {
+    const out = normaliseValues({ tolerance: 15.37, feather: 9.6 });
+    expect(out.tolerance).toBe(15);
+    expect(out.feather).toBe(10);
+  });
+
   it("treats a non-array seeds value as empty", () => {
     expect(normaliseValues({ seeds: "nope" }).seeds).toEqual([]);
   });

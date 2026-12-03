@@ -14,7 +14,7 @@ Up to 64 points per component. The selection follows the photo's colour as it st
 
 ## Requirements
 
-Safelight 3.2.8 and Masking 3.1.0.
+Safelight 3.2.9 and Masking 3.1.0.
 
 ## How it saves
 

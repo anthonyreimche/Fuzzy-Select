@@ -1,7 +1,7 @@
 {
   "name": "safelight-fuzzy-select",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Fuzzy Select extension for Safelight: select a connected area of similar colour with a click, as a mask component.",
   "type": "module",
   "scripts": {

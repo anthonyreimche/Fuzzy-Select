@@ -24,8 +24,8 @@ function a(e) {
 	}
 	return {
 		seeds: t,
-		tolerance: r(i(e.tolerance, 15), 0, 100),
-		feather: r(i(e.feather, 10), 0, 100)
+		tolerance: Math.round(r(i(e.tolerance, 15), 0, 100)),
+		feather: Math.round(r(i(e.feather, 10), 0, 100))
 	};
 }
 function o({ width: e, height: t, data: n }) {
@@ -123,19 +123,21 @@ function f(e, t) {
 //#endregion
 //#region src/controls.tsx
 function p({ values: n, setValues: r, commit: i }) {
-	let { Slider: o } = t.components, { Button: s } = t.ui, { tolerance: c, feather: l, seeds: u } = a(n);
-	return /* @__PURE__ */ e.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ e.createElement("div", { title: "How different a colour can be from the clicked point and still be selected" }, /* @__PURE__ */ e.createElement(o, {
+	let { Slider: o } = t.components, { Button: s, Stack: c } = t.ui, { tolerance: l, feather: u, seeds: d } = a(n);
+	return /* @__PURE__ */ e.createElement(c, { gap: 6 }, /* @__PURE__ */ e.createElement(c, { gap: 2 }, /* @__PURE__ */ e.createElement(o, {
+		title: "How different a colour can be from the clicked point and still be selected",
 		label: "Tolerance",
-		value: c,
+		value: l,
 		min: 0,
 		max: 100,
 		step: 1,
 		defaultValue: 15,
 		onChange: (e) => r({ tolerance: e }),
 		onCommit: () => i("Fuzzy Select Tolerance")
-	})), /* @__PURE__ */ e.createElement("div", { title: "Softens the edge of the selection" }, /* @__PURE__ */ e.createElement(o, {
+	}), /* @__PURE__ */ e.createElement(o, {
+		title: "Softens the edge of the selection",
 		label: "Feather",
-		value: l,
+		value: u,
 		min: 0,
 		max: 100,
 		step: 1,
@@ -144,7 +146,7 @@ function p({ values: n, setValues: r, commit: i }) {
 		onCommit: () => i("Fuzzy Select Feather")
 	})), /* @__PURE__ */ e.createElement(s, {
 		size: "sm",
-		disabled: u.length === 0,
+		disabled: d.length === 0,
 		title: "Remove every clicked point from this component",
 		onClick: () => {
 			r({ seeds: [] }), i("Clear Fuzzy Select Points");
@@ -154,7 +156,7 @@ function p({ values: n, setValues: r, commit: i }) {
 //#endregion
 //#region src/fill-worker.ts?worker&inline
 var m = "(function(){function e(e,t,n){return e<t?t:e>n?n:e}function t({width:e,height:t,data:n}){let r=new Float32Array(e*t*3);for(let i=0,a=e*t;i<a;i++){let e=n[i*4],t=n[i*4+1],a=n[i*4+2],o=e<0?0:e>1?1:e,s=t<0?0:t>1?1:t,c=a<0?0:a>1?1:a,l=Math.cbrt(.4122214708*o+.5363325363*s+.0514459929*c),u=Math.cbrt(.2119034982*o+.6806995451*s+.1073969566*c),d=Math.cbrt(.0883024619*o+.2817188376*s+.6299787005*c);r[i*3]=.2104542553*l+.793617785*u-.0040720468*d,r[i*3+1]=1.9779984951*l-2.428592205*u+.4505937099*d,r[i*3+2]=.0259040371*l+.7827717662*u-.808675766*d}return r}function n(e,t,n,r,i){let a=0,o=0,s=0,c=0;for(let l=Math.max(0,i-1);l<=Math.min(n-1,i+1);l++)for(let n=Math.max(0,r-1);n<=Math.min(t-1,r+1);n++){let r=(l*t+n)*3;a+=e[r],o+=e[r+1],s+=e[r+2],c++}return[a/c,o/c,s/c]}function r(e,t,n,r,i,a,o){let s=new Uint8Array(t*n),c=o*o,[l,u,d]=a,f=t=>{if(s[t])return!1;let n=e[t*3]-l,r=e[t*3+1]-u,i=e[t*3+2]-d;return n*n+r*r+i*i<=c},p=[],m=i*t+r;for(p.push(r,i),s[m]=1;p.length>0;){let e=p.pop(),r=p.pop(),i=r;for(;i>0&&f(e*t+i-1);)i--;let a=r;for(;a<t-1&&f(e*t+a+1);)a++;for(let n=i;n<=a;n++)s[e*t+n]=1;for(let r of[e-1,e+1]){if(r<0||r>=n)continue;let e=!1;for(let n=i;n<=a;n++){let i=f(r*t+n);i&&!e&&p.push(n,r),e=i}}}return s}function i(e,t,i,a,o){if(!(a.u>=0&&a.u<1&&a.v>=0&&a.v<1))return null;let s=Math.min(t-1,Math.floor(a.u*t)),c=Math.min(i-1,Math.floor(a.v*i)),l=n(e,t,i,s,c),u=r(e,t,i,s,c,l,o),d=new Uint8Array(t*i),f=o*.25+1e-4;for(let n=0;n<i;n++)for(let r=0;r<t;r++){let a=n*t+r;if(u[a]){d[a]=255;continue}if(!(r>0&&u[a-1]===1||r<t-1&&u[a+1]===1||n>0&&u[a-t]===1||n<i-1&&u[a+t]===1))continue;let s=e[a*3]-l[0],c=e[a*3+1]-l[1],p=e[a*3+2]-l[2],m=Math.sqrt(s*s+c*c+p*p);d[a]=Math.round(255*Math.max(0,1-(m-o)/f))}return d}function a(e,t,n,r,i,a){let o=e[n],s=e[n+(i-1)*r],c=0;for(let t=-a;t<=a;t++)c+=t<0?o:t>=i?s:e[n+t*r];let l=1/(2*a+1);for(let u=0;u<i;u++){t[n+u*r]=c*l;let d=u-a,f=u+a+1;c+=(f>=i?s:e[n+f*r])-(d<0?o:e[n+d*r])}}function o(t,n,r,i){let o=new Float32Array(t),s=new Float32Array(t.length);for(let e=0;e<3;e++){for(let e=0;e<r;e++)a(o,s,e*n,1,n,i);for(let e=0;e<n;e++)a(s,o,e,n,r,i)}let c=new Uint8Array(t.length);for(let t=0;t<c.length;t++)c[t]=Math.round(e(o[t],0,255));return c}function s(n,r){let{width:a,height:s}=n,c=new Uint8Array(a*s);if(r.seeds.length===0||a===0||s===0)return c;let l=t(n),u=e(r.tolerance,0,100)/100*.5;for(let e of r.seeds){let t=i(l,a,s,e,u);if(t){if(e.subtract)for(let e=0;e<c.length;e++)c[e]=Math.round(c[e]*(255-t[e])/255);else for(let e=0;e<c.length;e++)t[e]>c[e]&&(c[e]=t[e])}}let d=e(r.feather,0,100)/100*.01*Math.max(a,s);return d<.5?c:o(c,a,s,Math.round(d))}onmessage=({data:e})=>{let{id:t,width:n,height:r,data:i,values:a}=e;try{let e=s({width:n,height:r,data:i},a);postMessage({id:t,coverage:e},{transfer:[e.buffer]})}catch(e){postMessage({id:t,error:e instanceof Error?e.message:String(e)})}}})();\n//# sourceMappingURL=fill-worker-QhW4POtm.js.map", h = typeof self < "u" && self.Blob && new Blob(["(self.URL || self.webkitURL).revokeObjectURL(self.location.href);", m], { type: "text/javascript;charset=utf-8" });
-function g(e) {
+function ee(e) {
 	let t;
 	try {
 		if (t = h && (self.URL || self.webkitURL).createObjectURL(h), !t) throw "";
@@ -168,17 +170,17 @@ function g(e) {
 }
 //#endregion
 //#region src/fill-client.ts
-var _ = 1;
-function v(e) {
+var te = 1;
+function g(e) {
 	return e.reason ?? new DOMException("The fill was aborted.", "AbortError");
 }
-function y(e, t, n) {
+function _(e, t, n) {
 	return new Promise((r, i) => {
 		queueMicrotask(() => {
-			if (n.aborted) return i(v(n));
+			if (n.aborted) return i(g(n));
 			try {
 				let a = f(e, t);
-				if (n.aborted) return i(v(n));
+				if (n.aborted) return i(g(n));
 				r(a);
 			} catch (e) {
 				i(e);
@@ -186,19 +188,19 @@ function y(e, t, n) {
 		});
 	});
 }
-function b(e, t, n) {
-	return n.aborted ? Promise.reject(v(n)) : typeof Worker > "u" ? y(e, t, n) : new Promise((r, i) => {
+function ne(e, t, n) {
+	return n.aborted ? Promise.reject(g(n)) : typeof Worker > "u" ? _(e, t, n) : new Promise((r, i) => {
 		let a;
 		try {
-			a = new g({ name: "Fuzzy Select fill" });
+			a = new ee({ name: "Fuzzy Select fill" });
 		} catch {
-			y(e, t, n).then(r, i);
+			_(e, t, n).then(r, i);
 			return;
 		}
-		let o = _++, s = () => {
+		let o = te++, s = () => {
 			n.removeEventListener("abort", c), a.terminate();
 		}, c = () => {
-			s(), i(v(n));
+			s(), i(g(n));
 		};
 		n.addEventListener("abort", c, { once: !0 }), a.onmessage = ({ data: e }) => {
 			e.id === o && (s(), "coverage" in e ? r(e.coverage) : i(Error(e.error)));
@@ -217,48 +219,48 @@ function b(e, t, n) {
 }
 //#endregion
 //#region src/regions.ts
-var x = 2048, S = 1, C = 3, ee = 64;
-function w(e) {
+var v = 2048, y = 1, b = 2, x = 3, S = 64, re = S * 4195328;
+function C(e) {
 	let t = 2166136261;
 	for (let n = 0; n < e.length; n++) t ^= e.charCodeAt(n), t = Math.imul(t, 16777619);
 	return (t >>> 0).toString(16).padStart(8, "0");
 }
-function T(e) {
-	return w(`${JSON.stringify(e)}|${x}`);
+function w(e) {
+	return C(`${JSON.stringify(e)}|${v}`);
 }
-function E(e, t) {
-	return w(`${JSON.stringify(e)}|${t}|${x}`);
+function T(e, t) {
+	return C(`${JSON.stringify(e)}|${t}|${v}`);
 }
-var te = new TextEncoder(), ne = new TextDecoder();
-function re(e) {
+var E = new TextEncoder(), ie = new TextDecoder();
+function ae(e) {
 	let t = e.map((e) => [
 		e.componentId,
 		e.valuesRev,
 		e.fullRev
-	].map((e) => te.encode(e))), n = C;
+	].map((e) => E.encode(e))), n = x;
 	e.forEach((e, r) => {
 		n += t[r].reduce((e, t) => e + 2 + t.length, 0) + 8 + e.data.length;
 	});
 	let r = new Uint8Array(n), i = new DataView(r.buffer);
-	r[0] = S, i.setUint16(1, e.length, !0);
-	let a = C;
+	r[0] = y, i.setUint16(1, e.length, !0);
+	let a = x;
 	return e.forEach((e, n) => {
 		for (let e of t[n]) i.setUint16(a, e.length, !0), r.set(e, a + 2), a += 2 + e.length;
 		i.setUint32(a, e.width, !0), i.setUint32(a + 4, e.height, !0), r.set(e.data, a + 8), a += 8 + e.data.length;
 	}), r;
 }
-function ie(e) {
-	if (e.length < C || e[0] !== S) return null;
+function D(e) {
+	if (e.length < x || e[0] !== y) return null;
 	let t = new DataView(e.buffer, e.byteOffset, e.byteLength), n = t.getUint16(1, !0);
-	if (n > ee) return null;
-	let r = [], i = C;
+	if (n > S) return null;
+	let r = [], i = x;
 	for (let a = 0; a < n; a++) {
 		let n = [];
 		for (let r = 0; r < 3; r++) {
 			if (i + 2 > e.length) return null;
 			let r = t.getUint16(i, !0);
 			if (i + 2 + r > e.length) return null;
-			n.push(ne.decode(e.subarray(i + 2, i + 2 + r))), i += 2 + r;
+			n.push(ie.decode(e.subarray(i + 2, i + 2 + r))), i += 2 + r;
 		}
 		if (i + 8 > e.length) return null;
 		let a = t.getUint32(i, !0), o = t.getUint32(i + 4, !0);
@@ -276,76 +278,109 @@ function ie(e) {
 	}
 	return r;
 }
+async function O(e, t, n) {
+	let r = t.writable.getWriter();
+	r.write(new Uint8Array(e)).then(() => r.close()).catch(() => void 0);
+	let i = t.readable.getReader(), a = [], o = 0;
+	for (;;) {
+		let { done: e, value: t } = await i.read();
+		if (e) break;
+		if (o += t.length, o > n) return await i.cancel().catch(() => void 0), null;
+		a.push(t);
+	}
+	let s = new Uint8Array(o), c = 0;
+	for (let e of a) s.set(e, c), c += e.length;
+	return s;
+}
+async function oe(e) {
+	let t = await O(ae(e), new CompressionStream("deflate"), Infinity);
+	if (!t) throw RangeError("regions too large to pack");
+	let n = new Uint8Array(1 + t.length);
+	return n[0] = b, n.set(t, 1), n;
+}
+async function se(e) {
+	if (e[0] === y) return D(e);
+	if (e.length < 2 || e[0] !== b) return null;
+	try {
+		let t = await O(e.subarray(1), new DecompressionStream("deflate"), re);
+		return t && D(t);
+	} catch {
+		return null;
+	}
+}
 //#endregion
 //#region src/coverage.ts
-var D = "fuzzy", O = "regions", ae = 8, k = 1e3, A = null, j = null, M = !1, N = 0, P = 0, F = /* @__PURE__ */ new Map(), I = /* @__PURE__ */ new Map(), L = /* @__PURE__ */ new Map(), R = () => `${t.extensionId}.${D}`, z = () => t.stores.useDevelopStore.getState().photoId;
-function B(e) {
+var k = "fuzzy", A = "regions", ce = 8, le = 1e3, j = null, M = null, N = !1, P = 0, F = 0, I = /* @__PURE__ */ new Map(), L = /* @__PURE__ */ new Map(), R = /* @__PURE__ */ new Map(), z = /* @__PURE__ */ new Map(), ue = () => `${t.extensionId}.${k}`, B = () => t.stores.useDevelopStore.getState().photoId;
+function V(e) {
 	let t = /* @__PURE__ */ new Set();
-	for (let n of e.masks ?? []) for (let e of n.components) e.extension?.type === R() && t.add(e.id);
+	for (let n of e.masks ?? []) for (let e of n.components) e.extension?.type === ue() && t.add(e.id);
 	return t;
 }
-function V(e) {
+function H(e) {
 	return {
 		width: e.width,
 		height: e.height,
 		data: e.data.slice()
 	};
 }
-function H(e) {
-	let t = I.get(e);
-	t ? I.delete(e) : t = {
+function U(e) {
+	let t = L.get(e);
+	t ? L.delete(e) : t = {
 		entries: /* @__PURE__ */ new Map(),
 		loading: null
-	}, I.set(e, t);
-	for (let e of I.keys()) {
-		if (I.size <= ae) break;
-		I.delete(e);
+	}, L.set(e, t);
+	for (let e of L.keys()) {
+		if (L.size <= ce) break;
+		L.delete(e);
 	}
 	return t;
 }
-async function U(e, n) {
+async function W(e, n) {
 	n.loading ??= (async () => {
 		try {
-			let r = await t.develop.getPhotoData(O, e);
-			for (let e of r && ie(r) || []) n.entries.has(e.componentId) || n.entries.set(e.componentId, e);
+			await z.get(e);
+			let r = await t.develop.getPhotoData(A, e);
+			for (let e of r && await se(r) || []) n.entries.has(e.componentId) || n.entries.set(e.componentId, e);
 		} catch {}
 	})(), await n.loading;
 }
-function W(e, n) {
-	let r = I.get(e);
+function G(e, n) {
+	let r = L.get(e);
 	if (!r) return;
 	let i = [...r.entries.values()].filter((e) => !n || n.has(e.componentId));
-	if (i.length !== 0) try {
-		t.develop.putPhotoData(O, re(i), e);
-	} catch {}
+	if (i.length === 0) return;
+	let a = (z.get(e) ?? Promise.resolve()).then(async () => t.develop.putPhotoData(A, await oe(i), e)).catch(() => {});
+	z.set(e, a), a.then(() => {
+		z.get(e) === a && z.delete(e);
+	});
 }
-function G(e, n) {
-	let r = n ? B(t.stores.useDevelopStore.getState().params) : null, i = L.get(e);
+function de(e, n) {
+	let r = n ? V(t.stores.useDevelopStore.getState().params) : null, i = R.get(e);
 	i && clearTimeout(i.timer);
 	let a = setTimeout(() => {
-		L.delete(e), W(e, r);
-	}, k);
-	L.set(e, {
+		R.delete(e), G(e, r);
+	}, le);
+	R.set(e, {
 		timer: a,
 		keep: r
 	});
 }
 function K() {
-	let e = [...L];
-	L.clear();
-	for (let [t, { timer: n, keep: r }] of e) clearTimeout(n), W(t, r);
+	let e = [...R];
+	R.clear();
+	for (let [t, { timer: n, keep: r }] of e) clearTimeout(n), G(t, r);
 }
 function q(e, t, n, r) {
 	if (r.aborted) return Promise.resolve(null);
-	let i = F.get(e);
-	if (i && i.rev !== t && (i.controller.abort(), F.delete(e), i = void 0), !i) {
+	let i = I.get(e);
+	if (i && i.rev !== t && (i.controller.abort(), I.delete(e), i = void 0), !i) {
 		let r = new AbortController(), a = {
 			rev: t,
 			controller: r,
 			waiters: 0,
 			promise: Promise.resolve(null)
 		};
-		a.promise = n(r.signal).catch(() => null).then((t) => (F.get(e) === a && F.delete(e), r.signal.aborted ? null : t)), F.set(e, a), i = a;
+		a.promise = n(r.signal).catch(() => null).then((t) => (I.get(e) === a && I.delete(e), r.signal.aborted ? null : t)), I.set(e, a), i = a;
 	}
 	let a = i;
 	return a.waiters++, new Promise((e) => {
@@ -361,78 +396,78 @@ function J(e) {
 	return `${e.inputKey ?? ""}${e.finalSource === !1 ? "|preview" : ""}`;
 }
 function Y() {
-	A = null, j = null, N++;
+	j = null, M = null, P++;
 }
-async function oe(e, n) {
+async function fe(e, n) {
 	try {
 		let r = await t.develop.captureFloatFrame(t.stores.useDevelopStore.getState().params, {
 			point: "mask",
-			maxEdge: x
+			maxEdge: v
 		});
-		if (!r) return M = !0, null;
+		if (!r) return N = !0, null;
 		let i = {
 			photoId: e,
 			frame: r,
 			inputKey: J(r)
 		};
-		return n === N && (A = i), i;
+		return n === P && (j = i), i;
 	} catch {
 		return null;
 	}
 }
-function se(e) {
-	if (A?.photoId === e) return Promise.resolve(A);
-	if (j?.photoId === e) return j.promise;
-	let t = oe(e, N).finally(() => {
-		j?.promise === t && (j = null);
+function pe(e) {
+	if (j?.photoId === e) return Promise.resolve(j);
+	if (M?.photoId === e) return M.promise;
+	let t = fe(e, P).finally(() => {
+		M?.promise === t && (M = null);
 	});
-	return j = {
+	return M = {
 		photoId: e,
 		promise: t
 	}, t;
 }
 async function X(e, t, n) {
-	return b({
+	return ne({
 		width: e.width,
 		height: e.height,
 		data: new Float32Array(e.data)
 	}, t, n);
 }
 function Z(e, t, n) {
-	H(e).entries.set(t.componentId, t), G(e, n);
+	U(e).entries.set(t.componentId, t), de(e, n);
 }
-async function ce(e, n) {
-	let { photoId: r, componentId: i, signal: a } = e, o = H(r);
-	await U(r, o);
-	let s = A?.photoId === r ? A.inputKey : await t.develop.maskInputKey() ?? "";
-	if (a.aborted || z() !== r) return null;
-	let c = E(n, s), l = o.entries.get(i);
-	return l?.fullRev === c ? V(l) : q(`${r}/${i}`, c, async (e) => {
-		let t = await se(r);
-		if (!t || e.aborted || z() !== r) return null;
+async function me(e, n) {
+	let { photoId: r, componentId: i, signal: a } = e, o = U(r);
+	await W(r, o);
+	let s = j?.photoId === r ? j.inputKey : await t.develop.maskInputKey() ?? "";
+	if (a.aborted || B() !== r) return null;
+	let c = T(n, s), l = o.entries.get(i);
+	return l?.fullRev === c ? H(l) : q(`${r}/${i}`, c, async (e) => {
+		let t = await pe(r);
+		if (!t || e.aborted || B() !== r) return null;
 		let a = await X(t.frame, n, e);
 		if (e.aborted) return null;
 		let o = {
 			componentId: i,
-			valuesRev: T(n),
-			fullRev: E(n, t.inputKey),
+			valuesRev: w(n),
+			fullRev: T(n, t.inputKey),
 			width: t.frame.width,
 			height: t.frame.height,
 			data: a
 		};
-		return Z(r, o, !0), V(o);
+		return Z(r, o, !0), H(o);
 	}, a);
 }
-async function le(e, n) {
-	let { photoId: r, componentId: i, signal: a } = e, o = H(r);
-	await U(r, o);
-	let s = T(n), c = o.entries.get(i);
-	return c?.valuesRev === s ? V(c) : q(`${r}/${i}`, s, async (e) => {
+async function Q(e, n) {
+	let { photoId: r, componentId: i, signal: a } = e, o = U(r);
+	await W(r, o);
+	let s = w(n), c = o.entries.get(i);
+	return c?.valuesRev === s ? H(c) : q(`${r}/${i}`, s, async (e) => {
 		let a = await t.catalog.getEditState(r), o = a?.stack[a.currentIndex];
 		if (!o || e.aborted) return null;
 		let c = await t.develop.renderPhotoFloatFrame(r, o.params, {
 			point: "mask",
-			maxEdge: x,
+			maxEdge: v,
 			...o.paramBag ? { paramBag: o.paramBag } : {}
 		});
 		if (!c || e.aborted) return null;
@@ -441,52 +476,52 @@ async function le(e, n) {
 		let u = {
 			componentId: i,
 			valuesRev: s,
-			fullRev: E(n, J(c)),
+			fullRev: T(n, J(c)),
 			width: c.width,
 			height: c.height,
 			data: l
 		};
-		return Z(r, u, !1), V(u);
+		return Z(r, u, !1), H(u);
 	}, a);
 }
-async function Q(e) {
+async function he(e) {
 	try {
 		if (e.signal.aborted) return null;
 		let t = a(e.values);
-		return t.seeds.length === 0 ? null : z() === e.photoId ? await ce(e, t) : await le(e, t);
+		return t.seeds.length === 0 ? null : B() === e.photoId ? await me(e, t) : await Q(e, t);
 	} catch {
 		return null;
 	}
 }
-async function ue(e, n) {
-	if (B(n).size === 0) return;
-	let r = ++P, i = await t.develop.maskInputKey();
-	if (r !== P || z() !== e) return;
-	let a = A?.photoId === e && (i !== A.inputKey || A.frame.finalSource === !1);
-	a && Y(), (a || M) && (M = !1, t.develop.refreshMaskCoverage(D));
+async function ge(e, n) {
+	if (V(n).size === 0) return;
+	let r = ++F, i = await t.develop.maskInputKey();
+	if (r !== F || B() !== e) return;
+	let a = j?.photoId === e && (i !== j.inputKey || j.frame.finalSource === !1);
+	a && Y(), (a || N) && (N = !1, t.develop.refreshMaskCoverage(k));
 }
-function de() {
+function _e() {
 	return t.stores.useDevelopStore.subscribe((e, t) => {
 		if (e.photoId !== t.photoId) {
-			K(), Y(), M = !1;
+			K(), Y(), N = !1;
 			return;
 		}
 		if (e.photoId === null) return;
-		let n = e.history !== t.history || e.historyIndex !== t.historyIndex, r = e.sourceSize !== t.sourceSize && (M || A?.frame.finalSource === !1);
-		(n || r) && ue(e.photoId, e.params);
+		let n = e.history !== t.history || e.historyIndex !== t.historyIndex, r = e.sourceSize !== t.sourceSize && (N || j?.frame.finalSource === !1);
+		(n || r) && ge(e.photoId, e.params);
 	});
 }
-function fe() {
+function ve() {
 	K();
-	for (let e of F.values()) e.controller.abort();
-	F.clear(), I.clear(), Y(), M = !1, P++;
+	for (let e of I.values()) e.controller.abort();
+	I.clear(), L.clear(), Y(), N = !1, F++;
 }
 //#endregion
 //#region src/index.tsx
 var $ = null;
-function pe(e) {
+function ye(e) {
 	n(e), e.develop.registerMaskComponentKind({
-		name: D,
+		name: k,
 		label: "Fuzzy Select",
 		icon: "✦",
 		commitLabel: "Fuzzy Select Point",
@@ -513,13 +548,13 @@ function pe(e) {
 		},
 		markers: (e) => a(e).seeds,
 		Controls: p,
-		coverage: Q
-	}), $ = de();
+		coverage: he
+	}), $ = _e();
 }
-function me() {
-	$?.(), $ = null, fe(), t?.develop.unregisterMaskComponentKind(D);
+function be() {
+	$?.(), $ = null, ve(), t?.develop.unregisterMaskComponentKind(k);
 }
 //#endregion
-export { pe as activate, me as deactivate };
+export { ye as activate, be as deactivate };
 
 //# sourceMappingURL=index.js.map

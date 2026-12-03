@@ -4,12 +4,13 @@ import { DEFAULT_FEATHER, DEFAULT_TOLERANCE, normaliseValues } from "./fill";
 
 export function FuzzyControls({ values, setValues, commit }: MaskComponentControlsProps) {
   const { Slider } = api.components;
-  const { Button } = api.ui;
+  const { Button, Stack } = api.ui;
   const { tolerance, feather, seeds } = normaliseValues(values);
   return (
-    <div className="flex flex-col gap-2">
-      <div title="How different a colour can be from the clicked point and still be selected">
+    <Stack gap={6}>
+      <Stack gap={2}>
         <Slider
+          title="How different a colour can be from the clicked point and still be selected"
           label="Tolerance"
           value={tolerance}
           min={0}
@@ -19,9 +20,8 @@ export function FuzzyControls({ values, setValues, commit }: MaskComponentContro
           onChange={(v) => setValues({ tolerance: v })}
           onCommit={() => commit("Fuzzy Select Tolerance")}
         />
-      </div>
-      <div title="Softens the edge of the selection">
         <Slider
+          title="Softens the edge of the selection"
           label="Feather"
           value={feather}
           min={0}
@@ -31,7 +31,7 @@ export function FuzzyControls({ values, setValues, commit }: MaskComponentContro
           onChange={(v) => setValues({ feather: v })}
           onCommit={() => commit("Fuzzy Select Feather")}
         />
-      </div>
+      </Stack>
       <Button
         size="sm"
         disabled={seeds.length === 0}
@@ -43,6 +43,6 @@ export function FuzzyControls({ values, setValues, commit }: MaskComponentContro
       >
         Clear points
       </Button>
-    </div>
+    </Stack>
   );
 }

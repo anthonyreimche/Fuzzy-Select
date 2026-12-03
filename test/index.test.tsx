@@ -77,7 +77,27 @@ describe("Controls", () => {
       ["Tolerance", 30, 0, 100, 1, 15],
       ["Feather", 5, 0, 100, 1, 10],
     ]);
-    expect(view.container.querySelectorAll("[title]").length).toBeGreaterThanOrEqual(2);
+    expect(sliders.map((s) => s.title)).toEqual([
+      "How different a colour can be from the clicked point and still be selected",
+      "Softens the edge of the selection",
+    ]);
+    expect(view.container.querySelectorAll("[data-slider]")).toHaveLength(2);
+    expect(Array.from(view.container.querySelectorAll("[title]")).map((el) => el.textContent)).toEqual(["Clear points"]);
+  });
+
+  it("groups the sliders in a 2px stack, 6px above the Clear points button", () => {
+    const { view } = setup({});
+    const outer = view.container.firstElementChild as HTMLElement;
+    expect(outer.getAttribute("data-stack-gap")).toBe("6");
+    const [sliderGroup, button] = Array.from(outer.children);
+    expect(sliderGroup.getAttribute("data-stack-gap")).toBe("2");
+    expect(Array.from(sliderGroup.children).map((c) => c.hasAttribute("data-slider"))).toEqual([true, true]);
+    expect(button.textContent).toBe("Clear points");
+  });
+
+  it("shows stored fractional values snapped to the whole-number step", () => {
+    const { view } = setup({ tolerance: 15.37, feather: 9.6 });
+    expect(rig.sliders(view.container).map((s) => s.value)).toEqual([15, 10]);
   });
 
   it("sets while dragging and commits a labelled step on release", () => {

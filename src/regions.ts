@@ -4,8 +4,12 @@ import type { FuzzyValues } from "./fill";
 export const FILL_EDGE = 2048;
 
 const VERSION = 1;
+/** A version 1 blob, deflated, after this one byte. */
+const PACKED_VERSION = 2;
 const HEADER_BYTES = 3;
 const MAX_ENTRIES = 64;
+/** More than the most a version 1 blob can hold; an inflate past it is not ours. */
+const MAX_UNPACKED_BYTES = MAX_ENTRIES * (FILL_EDGE * FILL_EDGE + 1024);
 
 export interface RegionEntry {
   componentId: string;
@@ -98,4 +102,51 @@ export function decodeRegions(bytes: Uint8Array): RegionEntry[] | null {
     at += n;
   }
   return entries;
+}
+
+async function transform(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit: number): Promise<Uint8Array | null> {
+  const writer = stream.writable.getWriter();
+  writer.write(new Uint8Array(bytes)).then(() => writer.close()).catch(() => undefined);
+  const reader = stream.readable.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > limit) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.length;
+  }
+  return out;
+}
+
+/** The version 1 layout, deflated: a two-level mask shrinks to a small fraction of its pixels. */
+export async function packRegions(entries: readonly RegionEntry[]): Promise<Uint8Array> {
+  const deflated = await transform(encodeRegions(entries), new CompressionStream("deflate"), Infinity);
+  if (!deflated) throw new RangeError("regions too large to pack");
+  const out = new Uint8Array(1 + deflated.length);
+  out[0] = PACKED_VERSION;
+  out.set(deflated, 1);
+  return out;
+}
+
+/** Reads a packed blob, or one 1.0 saved uncompressed; null for anything else. */
+export async function unpackRegions(bytes: Uint8Array): Promise<RegionEntry[] | null> {
+  if (bytes[0] === VERSION) return decodeRegions(bytes);
+  if (bytes.length < 2 || bytes[0] !== PACKED_VERSION) return null;
+  try {
+    const inflated = await transform(bytes.subarray(1), new DecompressionStream("deflate"), MAX_UNPACKED_BYTES);
+    return inflated && decodeRegions(inflated);
+  } catch {
+    return null;
+  }
 }

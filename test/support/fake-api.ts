@@ -1,6 +1,6 @@
 // A stand-in Safelight API over real React and zustand, with the pieces the
 // extension touches: the develop store, the capture and photo-data calls
-// (recorded), mask kind registration and the core Slider and Button.
+// (recorded), mask kind registration and the core Slider, Button and Stack.
 
 import * as React from "react";
 import { vi, type Mock } from "vitest";
@@ -15,6 +15,7 @@ import type {
   MaskComponentKindContribution,
   SafelightAPI,
   SliderProps,
+  StackProps,
 } from "../../src/safelight";
 
 export const FUZZY_TYPE = "fuzzy-select.fuzzy";
@@ -107,6 +108,7 @@ export function fakeRig(params: DevelopParams = paramsWith(), photoId: string | 
     components: { Slider },
     ui: {
       Button: (props: React.ButtonHTMLAttributes<HTMLButtonElement>) => React.createElement("button", { type: "button", ...props }),
+      Stack: ({ children, gap }: StackProps) => React.createElement("div", { "data-stack-gap": gap }, children),
     },
     stores: { useDevelopStore: develop },
     catalog: { getEditState: async (id: string) => editStates.get(id) ?? null },

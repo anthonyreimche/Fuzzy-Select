@@ -51,6 +51,7 @@ export function oklabOf(r: number, g: number, b: number): [number, number, numbe
   ];
 }
 
+// raw is core's persisted mask-component values bag: untyped, and may come from presets, sidecars or older files, so every field is checked here.
 export function normaliseValues(raw: Record<string, unknown>): FuzzyValues {
   const seeds: FuzzySeed[] = [];
   if (Array.isArray(raw.seeds)) {
@@ -66,8 +67,8 @@ export function normaliseValues(raw: Record<string, unknown>): FuzzyValues {
   }
   return {
     seeds,
-    tolerance: clamp(finiteOr(raw.tolerance, DEFAULT_TOLERANCE), 0, 100),
-    feather: clamp(finiteOr(raw.feather, DEFAULT_FEATHER), 0, 100),
+    tolerance: Math.round(clamp(finiteOr(raw.tolerance, DEFAULT_TOLERANCE), 0, 100)),
+    feather: Math.round(clamp(finiteOr(raw.feather, DEFAULT_FEATHER), 0, 100)),
   };
 }
 

@@ -2,7 +2,7 @@ import type { DevelopParams, FloatFrame, MaskCoverageBitmap, MaskCoverageRequest
 import { api } from "./rt";
 import { normaliseValues, type FuzzyValues } from "./fill";
 import { fillInWorker } from "./fill-client";
-import { decodeRegions, encodeRegions, fullRev, valuesRev, FILL_EDGE, type RegionEntry } from "./regions";
+import { fullRev, packRegions, unpackRegions, valuesRev, FILL_EDGE, type RegionEntry } from "./regions";
 
 export const KIND_NAME = "fuzzy";
 
@@ -37,6 +37,8 @@ let checks = 0;
 const jobs = new Map<string, Job>();
 const cache = new Map<string, PhotoCache>();
 const pendingSaves = new Map<string, { timer: ReturnType<typeof setTimeout>; keep: ReadonlySet<string> | null }>();
+/** Each photo's writes in order, so a slower pack never lands over a newer one and a read waits for them. */
+const writing = new Map<string, Promise<void>>();
 
 const kindType = () => `${api.extensionId}.${KIND_NAME}`;
 const openPhotoId = () => api.stores.useDevelopStore.getState().photoId;
@@ -67,8 +69,9 @@ function cacheFor(photoId: string): PhotoCache {
 async function loadSaved(photoId: string, photo: PhotoCache): Promise<void> {
   photo.loading ??= (async () => {
     try {
+      await writing.get(photoId);
       const bytes = await api.develop.getPhotoData(DATA_KEY, photoId);
-      for (const e of (bytes && decodeRegions(bytes)) || []) if (!photo.entries.has(e.componentId)) photo.entries.set(e.componentId, e);
+      for (const e of (bytes && (await unpackRegions(bytes))) || []) if (!photo.entries.has(e.componentId)) photo.entries.set(e.componentId, e);
     } catch {
       /* nothing saved that can be read */
     }
@@ -81,11 +84,15 @@ function writeRegions(photoId: string, keep: ReadonlySet<string> | null): void {
   if (!photo) return;
   const entries = [...photo.entries.values()].filter((e) => !keep || keep.has(e.componentId));
   if (entries.length === 0) return;
-  try {
-    api.develop.putPhotoData(DATA_KEY, encodeRegions(entries), photoId);
-  } catch {
-    /* kept in memory only */
-  }
+  const write = (writing.get(photoId) ?? Promise.resolve())
+    .then(async () => api.develop.putPhotoData(DATA_KEY, await packRegions(entries), photoId))
+    .catch(() => {
+      /* kept in memory only */
+    });
+  writing.set(photoId, write);
+  void write.then(() => {
+    if (writing.get(photoId) === write) writing.delete(photoId);
+  });
 }
 
 function scheduleSave(photoId: string, isOpen: boolean): void {
