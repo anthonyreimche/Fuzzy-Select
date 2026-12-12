@@ -1,7 +1,7 @@
 {
   "id": "fuzzy-select",
   "name": "Fuzzy Select",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Select a connected area of similar colour with a click, as a mask component.",
   "author": "Anthony Reimche",
   "main": "dist/index.js",
@@ -10,5 +10,8 @@
   "keywords": ["mask", "fuzzy select", "magic wand", "selection"],
   "repository": "anthonyreimche/Fuzzy-Select",
   "worksWith": ["anthonyreimche/masking"],
-  "minAppVersion": "3.2.9"
+  "minAppVersion": "3.2.11",
+  "languages": {
+    "available": ["fr", "de", "zh-Hans", "zh-Hant"]
+  }
 }

@@ -46,7 +46,13 @@ export interface Rig {
   storage: Map<string, Uint8Array>;
   sliders(root: ParentNode): SliderProps[];
   commit(): void;
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
+
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
 
 export function component(id: string, values: Record<string, unknown>): MaskComponent {
   return { id, kind: "extension", mode: "add", invert: false, extension: { type: FUZZY_TYPE, values } };
@@ -69,7 +75,16 @@ export function twoToneFrame(key: string | null, finalSource: boolean): FloatFra
   return frame;
 }
 
-export function fakeRig(params: DevelopParams = paramsWith(), photoId: string | null = "p1"): Rig {
+export function fakeRig(
+  params: DevelopParams = paramsWith(),
+  photoId: string | null = "p1",
+  { language = "en", messages = {} as Record<string, string> } = {},
+): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const develop = create<RigState>(() => ({
     photoId,
     params,
@@ -105,6 +120,13 @@ export function fakeRig(params: DevelopParams = paramsWith(), photoId: string | 
     version: 1,
     extensionId: "fuzzy-select",
     react: React,
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     components: { Slider },
     ui: {
       Button: (props: React.ButtonHTMLAttributes<HTMLButtonElement>) => React.createElement("button", { type: "button", ...props }),
@@ -144,5 +166,6 @@ export function fakeRig(params: DevelopParams = paramsWith(), photoId: string | 
         return props;
       }),
     commit: () => develop.setState((s) => ({ history: [...s.history, {}], historyIndex: s.historyIndex + 1 })),
+    asked,
   };
 }

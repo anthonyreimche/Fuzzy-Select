@@ -1,0 +1,9 @@
+{
+  "Fuzzy Select": "Zauberstab",
+  "Tolerance": "Toleranz",
+  "How different a colour can be from the clicked point and still be selected": "Wie stark eine Farbe vom angeklickten Punkt abweichen darf, um noch ausgewählt zu werden",
+  "Feather": "Weiche Kante",
+  "Softens the edge of the selection": "Macht die Kante der Auswahl weicher",
+  "Remove every clicked point from this component": "Alle angeklickten Punkte aus dieser Komponente entfernen",
+  "Clear points": "Punkte löschen"
+}

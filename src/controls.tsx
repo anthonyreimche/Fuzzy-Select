@@ -6,12 +6,13 @@ export function FuzzyControls({ values, setValues, commit }: MaskComponentContro
   const { Slider } = api.components;
   const { Button, Stack } = api.ui;
   const { tolerance, feather, seeds } = normaliseValues(values);
+  const t = api.i18n.useT();
   return (
     <Stack gap={6}>
       <Stack gap={2}>
         <Slider
-          title="How different a colour can be from the clicked point and still be selected"
-          label="Tolerance"
+          title={t("How different a colour can be from the clicked point and still be selected")}
+          label={t("Tolerance")}
           value={tolerance}
           min={0}
           max={100}
@@ -21,8 +22,8 @@ export function FuzzyControls({ values, setValues, commit }: MaskComponentContro
           onCommit={() => commit("Fuzzy Select Tolerance")}
         />
         <Slider
-          title="Softens the edge of the selection"
-          label="Feather"
+          title={t("Softens the edge of the selection")}
+          label={t("Feather")}
           value={feather}
           min={0}
           max={100}
@@ -35,13 +36,13 @@ export function FuzzyControls({ values, setValues, commit }: MaskComponentContro
       <Button
         size="sm"
         disabled={seeds.length === 0}
-        title="Remove every clicked point from this component"
+        title={t("Remove every clicked point from this component")}
         onClick={() => {
           setValues({ seeds: [] });
           commit("Clear Fuzzy Select Points");
         }}
       >
-        Clear points
+        {t("Clear points")}
       </Button>
     </Stack>
   );

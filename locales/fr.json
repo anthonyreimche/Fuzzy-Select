@@ -1,0 +1,9 @@
+{
+  "Fuzzy Select": "Sélection contiguë",
+  "Tolerance": "Tolérance",
+  "How different a colour can be from the clicked point and still be selected": "Écart de couleur admis par rapport au point cliqué pour qu'une zone reste sélectionnée",
+  "Feather": "Contour progressif",
+  "Softens the edge of the selection": "Adoucit le bord de la sélection",
+  "Remove every clicked point from this component": "Retirer tous les points cliqués de ce composant",
+  "Clear points": "Effacer les points"
+}

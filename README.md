@@ -14,7 +14,11 @@ Up to 64 points per component. The selection follows the photo's colour as it st
 
 ## Requirements
 
-Safelight 3.2.9 and Masking 3.1.0.
+Safelight 3.2.11 and Masking 3.1.0.
+
+## Languages
+
+From 1.1.0, on Safelight 3.2.11 or newer, its name in Masking's component list and its controls follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit.
 
 ## How it saves
 

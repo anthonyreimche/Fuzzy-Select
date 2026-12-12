@@ -123,10 +123,10 @@ function f(e, t) {
 //#endregion
 //#region src/controls.tsx
 function p({ values: n, setValues: r, commit: i }) {
-	let { Slider: o } = t.components, { Button: s, Stack: c } = t.ui, { tolerance: l, feather: u, seeds: d } = a(n);
+	let { Slider: o } = t.components, { Button: s, Stack: c } = t.ui, { tolerance: l, feather: u, seeds: d } = a(n), f = t.i18n.useT();
 	return /* @__PURE__ */ e.createElement(c, { gap: 6 }, /* @__PURE__ */ e.createElement(c, { gap: 2 }, /* @__PURE__ */ e.createElement(o, {
-		title: "How different a colour can be from the clicked point and still be selected",
-		label: "Tolerance",
+		title: f("How different a colour can be from the clicked point and still be selected"),
+		label: f("Tolerance"),
 		value: l,
 		min: 0,
 		max: 100,
@@ -135,8 +135,8 @@ function p({ values: n, setValues: r, commit: i }) {
 		onChange: (e) => r({ tolerance: e }),
 		onCommit: () => i("Fuzzy Select Tolerance")
 	}), /* @__PURE__ */ e.createElement(o, {
-		title: "Softens the edge of the selection",
-		label: "Feather",
+		title: f("Softens the edge of the selection"),
+		label: f("Feather"),
 		value: u,
 		min: 0,
 		max: 100,
@@ -147,11 +147,11 @@ function p({ values: n, setValues: r, commit: i }) {
 	})), /* @__PURE__ */ e.createElement(s, {
 		size: "sm",
 		disabled: d.length === 0,
-		title: "Remove every clicked point from this component",
+		title: f("Remove every clicked point from this component"),
 		onClick: () => {
 			r({ seeds: [] }), i("Clear Fuzzy Select Points");
 		}
-	}, "Clear points"));
+	}, f("Clear points")));
 }
 //#endregion
 //#region src/fill-worker.ts?worker&inline

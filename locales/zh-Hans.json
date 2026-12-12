@@ -1,0 +1,9 @@
+{
+  "Fuzzy Select": "模糊选择",
+  "Tolerance": "容差",
+  "How different a colour can be from the clicked point and still be selected": "颜色与所点击的点相差多少仍会被选中",
+  "Feather": "羽化",
+  "Softens the edge of the selection": "柔化选区边缘",
+  "Remove every clicked point from this component": "移除此组件中所有点击的点",
+  "Clear points": "清除点"
+}
